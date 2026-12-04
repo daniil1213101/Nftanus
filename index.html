@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEupp</title>
+<style>
+*{box-sizing:border-box}
+:root{--accent:#00d9ff;--blue:#008cff}
+body{margin:0;background:#080b10;color:white;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1119;padding:14px;display:flex;justify-content:space-between;border-bottom:1px solid #087c9b}
+.logo{font-size:24px;font-weight:900}.logo span{color:var(--accent)}
+.balance{background:#102b3a;padding:10px;border-radius:12px}
+main{max-width:680px;margin:auto;padding:16px 13px}
+.screen{display:none}.screen.active{display:block}
+.hero,.panel{background:linear-gradient(145deg,#102b3a,#11151d);border:1px solid #087c9b;border-radius:18px;padding:20px;margin-bottom:16px}
+h1{font-size:25px}p,small{color:#aaaeb8;line-height:1.45}
+button{border:0;border-radius:11px;padding:12px;color:white;background:#142b38;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--blue);color:white;width:100%;margin-top:10px}
+.back{position:sticky;top:68px;z-index:4;margin-bottom:10px}
+.menu,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.menu button{text-align:left;min-height:110px;padding:16px;background:#101820;border:1px solid #087c9b;font-size:17px}
+.menu small{display:block;margin-top:8px;font-size:12px}
+.symbol{font-size:27px;display:block;margin-bottom:8px}
+.case,.item{background:#101820;border:1px solid #087c9b;border-radius:14px;padding:13px;text-align:center}
+.emoji{font-size:36px;margin:7px}
+.case strong,.item strong{display:block;font-size:14px}
+.case button{width:100%;margin-top:10px;background:var(--blue)}
+.controls{display:flex;align-items:center;gap:12px;background:#101820;padding:12px;border-radius:12px;margin:14px 0}
+.empty{text-align:center;background:#101820;padding:24px;border-radius:14px;color:#aaa}
+.wheel-wrap{width:min(84vw,340px);aspect-ratio:1;margin:28px auto;position:relative}
+.wheel{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#10202b;border:8px solid #087c9b;box-shadow:inset 0 0 25px #000;transition:box-shadow .25s,border-color .25s}
+.water{position:absolute;bottom:0;left:0;right:0;height:10%;background:linear-gradient(180deg,#8ffaff 0%,#20dcff 35%,#008cff 100%);box-shadow:0 0 25px #00cfff88;transition:height 1.4s cubic-bezier(.22,1,.36,1);overflow:visible}
+.water:before{content:"";position:absolute;top:-9px;left:-10%;width:120%;height:18px;border-radius:50%;background:linear-gradient(180deg,#c1ffff,#28ddff);animation:waterWave 2.8s ease-in-out infinite alternate}
+.water:after{content:"";position:absolute;top:0;left:-50%;width:200%;height:100%;background:linear-gradient(110deg,transparent 35%,#ffffff33 48%,#ffffff66 50%,transparent 65%);animation:waterShine 3.5s linear infinite}
+@keyframes waterWave{from{transform:translateX(-3%) scaleY(.85)}to{transform:translateX(3%) scaleY(1.15)}}
+@keyframes waterShine{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
+.center{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:38%;height:38%;border-radius:50%;display:grid;place-items:center;background:#101820;border:5px solid #087c9b;font-weight:bold}
+.arrowring{position:absolute;inset:0;border-radius:50%;z-index:3;transition:transform 5s cubic-bezier(.12,.72,.08,1)}
+.arrow{position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:25px solid var(--accent);filter:drop-shadow(0 0 7px var(--accent))}
+.wheel.win{border-color:#24ff82;box-shadow:0 0 18px #24ff82,0 0 45px #24ff8299}
+.wheel.lose{border-color:#00bfff;box-shadow:0 0 18px #00bfff,0 0 45px #00bfff99}
+.chances{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+.chances button.active{background:#07546c;border:1px solid var(--accent)}
+.item.selected{border:2px solid var(--accent);background:#103344}
+.
+
+coin{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radial-gradient(circle,#ffe77b,#b97813);border:8px solid #ffdc64;display:grid;place-items:center;font-size:65px;box-shadow:0 0 28px #ffca3c55;touch-action:manipulation;transition:transform .1s}
+.modal{display:none;position:fixed;inset:0;z-index:10;background:#090d13f5;overflow:auto;padding:15px 8px}
+.modalbox{width:100%;max-width:900px;margin:auto}
+.roll-layout{display:grid;grid-template-columns:repeat(var(--roll-count,1),minmax(0,1fr));gap:7px;width:100%;align-items:stretch}
+.rollrow{min-width:0;background:#101820;border:1px solid #087c9b;border-radius:12px;padding:8px;overflow:hidden}
+.rollrow b{font-size:12px;display:block;text-align:center;margin-bottom:8px}
+.trackview{height:210px;width:100%;overflow:hidden;background:#0d1118;border-radius:8px;position:relative}
+.track{display:flex;flex-direction:column;width:100%;transition:transform 4s cubic-bezier(.1,.75,.12,1)}
+.rollcard{height:72px;min-height:72px;width:100%;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px;border-bottom:1px solid #087c9b;flex-direction:column;text-align:center}
+.rollcard .emoji{font-size:25px;margin:0}
+.rollcard b{font-size:11px;margin:0;overflow-wrap:anywhere}
+.rollcard small{font-size:10px}
+.roll-marker{position:absolute;z-index:3;left:0;right:0;top:50%;height:4px;transform:translateY(-50%);background:var(--accent);box-shadow:0 0 9px var(--accent),0 0 20px var(--accent);pointer-events:none}
+.roll-marker:before,.roll-marker:after{content:"";position:absolute;top:50%;transform:translateY(-50%);width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.roll-marker:before{left:0;border-left:10px solid var(--accent)}
+.roll-marker:after{right:0;border-right:10px solid var(--accent)}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}
+.rat-roulette{background:linear-gradient(145deg,#102b3a,#11151d);border:1px solid #087c9b;border-radius:18px;padding:20px;text-align:center;margin:15px 0}
+.rat-price{font-size:30px;font-weight:900;margin:22px 0}
+.rat-slider{appearance:none;-webkit-appearance:none;width:100%;height:6px;border-radius:20px;background:#087c9b;outline:none;cursor:pointer;touch-action:pan-y}
+.rat-slider::-webkit-slider-thumb{-webkit-appearance:none;width:25px;height:25px;border-radius:50%;background:white;border:2px solid #00d9ff}
+.rat-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:white;border:2px solid #00d9ff}
+.rat-range{display:flex;justify-content:space-between;color:#aaa;font-size:12px;margin-top:13px}
+.rat-options{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.rat-options button{padding:13px 3px;border:1px solid #087c9b}
+.rat-options button.active{background:#07546c;border:1px solid var(--accent)}
+.rat-windows{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}
+.rat-window{aspect-ratio:1;background:linear-gradient(145deg,#102b3a,#101820);border:1px solid #087c9b;border-radius:12px;font-size:24px;padding:0;display:grid;place-items:center;min-width:0}
+.rat-window.open-safe{background:#153b2a;border-color:#24ff82}
+.rat-window.open-rat{background:#17384b;border-color:#00bfff}
+.rat-window:disabled{opacity:1}
+.rat-info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.rat-stat{background:#101820;border:1px solid #087c9b;border-radius:12px;padding:12px;text-align:center}
+.rat-stat small{display:block;margin-bottom:5px}.rat-stat b{font-size:18px}
+.rat-message{text-align:center;min-height:28px;color:#8feaff;font-weight:bold;margin:12px 0}
+@media(max-width:520px){.modal{padding:10px 5px}.roll-layout{gap:4px}.rollrow{padding:4px}.rollrow b{font-size:10px}.trackview{height:190px}.rollcard{height:65px;min-height:65px;padding:3px}.rollcard .emoji{font-size:22px}.rollcard b{font-size:9px}.rollcard small{font-size:9px}}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header><div class="logo">PE<span>upp</span></div><div class="balance">⭐ <b id="balance">1000</b></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><h1>Добро пожаловать в PEupp</h1><p>Открывай кейсы, собирай подарки и пробуй удачу в апгрейдере.</p></div>
+ <div class="menu">
+  <button onclick="show('cases')"><span class="symbol">🎁</span>Кейсы<small>Открывай подарки</small></button>
+  <button onclick="show('upgrader')"><span class="symbol">🎯</span>Апгрейдер<small>Улучши подарки</small></button>
+  <button onclick="show('inventory')"><span class="symbol">🎒</span>Инвентарь<small>Твои предметы</small></button>
+  <button onclick="show('pepe')"><span class="symbol">🐸</span>Pepe Game<small>Зарабатывай звёзды</small></button>
+  <button onclick="show('rats')"><span class="symbol">🐀</span>КРЫСЫ<small>Открывай окна и ищи крыс</small></button>
+ </div>
+</section>
+<section id="cases" class="screen">
+ <button class="back" onclick="show('home')">← Назад в меню</button><h1>🎁 Кейсы</h1><p>Выбери количество открытий — от одного до пяти.</p>
+ <div class="controls"><button onclick="qty(-1)">−</button><b>Количество: <span id="qty">1</span></b><button onclick="qty(1)">+</button></div>
+ <div class="grid" id="casesGrid"></div>
+</section>
+<section id="inventory" class="screen">
+ <button class="back" onclick="show('home')">← Назад в меню</button><h1>🎒 Инвентарь</h1><div class="grid" id="inventoryGrid"></div>
+</section>
+<section id="upgrader" class="screen">
+ <button class="back" onclick="show('home')">← Назад в меню</button><h1>🎯 Апгрейдер</h1><p>Выбери подарки (до 3). При проигрыше выбранные подарки теряются.</p>
+ <div class="wheel-wrap"><div class="wheel" id="wheel"><div class="water" id="water"></div><div class="center">PEupp</div></div><div class="arrowring" id="arrowring"><div class="arrow"></div></div></div>
+ <div class="chances"><button class="active" onclick="setChance(10,this)">10%</button><button onclick="setChance(35,this)">35%</button><button onclick="setChance(55,this)">55%</button><button onclick="setChance(85,this)">85%</button></div>
+ <button class="primary" id="spin" onclick="spin()">КРУТИТЬ</button><h3>Твои подарки</h3><div class="grid" id="upgradeGrid"></div>
+</section>
+<section id="pepe" class="screen">
+ <button class="back" onclick="show('home')">← Назад в меню</button><h1>🐸 Pepe Game</h1><p>Нажимай на монету и получай +2.5 звезды.</p>
+ <div class="panel" style="text-align:center"><h2>⭐ <span id="tapBalance">1000</span></h2><div class="coin" onclick="tap()">🐸</div><b>+2.5 ⭐ за нажатие</b></div>
+</section>
+<section id="rats" class="screen">
+ <button class="back" onclick="show('home')">← Назад в меню</button><h1>🐀 КРЫСЫ</h1><p>Выставь ставку, выбери количество крыс и открывай окна. Если найдёшь крысу — ставка проиграна.</p>
+ <div class="rat-roulette"><h3>⭐ ТВОЯ СТАВКА</h3><div class="rat-price"><span id="ratBetDisplay">100 ⭐</span></div><input class="rat-slider" id="ratBetSlider" type="range" min="1" max="1000" value="100" step="1" oninput="updateRatBet()"><div class="rat-range"><span>1 ⭐</span><span id="ratMax">1000 ⭐</span></div></div>
+ <h3>Выбери количество крыс</h3><div class="rat-options"><button class="active" onclick="chooseRats(1,this)">1</button><button onclick="chooseRats(3,this)">3</button><button onclick="chooseRats(5,this)">5</button><button onclick="chooseRats(15,this)">15</button><button onclick="chooseRats(24,this)">24</button></div>
+ <div class="panel"><div class="rat-info"><div class="rat-stat"><small>Крыс в окнах</small><b id="ratCount">1</b></div><div class="rat-stat"><small>Множитель</small><b id="ratMultiplier">×1</b></div><div class="rat-stat"><small>Открыто безопасных окон</small><b id="ratOpened">0</b></div><div class="rat-stat"><small>Текущий выигрыш</small><b id="ratPrize">0 ⭐</b></div></div><button class="primary" id="ratStart" onclick="startRatRound()">НАЧАТЬ ИГРУ</button><div class="rat-message" id="ratMessage">Передвинь кружок и выставь ставку!</div></div>
+ <h3>🐀 Найди безопасные окна</h3><p>Всего 25 окон. Открывай их по одному.
+
+</p><div class="rat-windows" id="ratWindows"></div><button class="primary" id="ratCashout" onclick="cashoutRats()" disabled>ЗАБРАТЬ ВЫИГРЫШ</button>
+</section>
+</main>
+<div class="modal" id="modal"><div class="modalbox">
+ <h2 style="text-align:center" id="modalTitle">Открытие кейсов</h2><p style="text-align:center" id="modalSub">Подарки прокручиваются...</p>
+ <div class="roll-layout" id="rollRows"></div>
+ <div id="rollFooter" style="display:none"><h2 style="text-align:center">Твои выигрыши</h2><div class="results" id="results"></div><div style="display:flex;gap:10px;margin-top:15px"><button style="flex:1" onclick="finish('claim')">Забрать всё</button><button class="primary" style="flex:1;margin:0" onclick="finish('sell')">Продать всё</button></div></div>
+</div></div>
+<script>
+const gifts=[
+{name:"Plush Pepe",emoji:"🐸",value:900},{name:"Durov's Cap",emoji:"🧢",value:700},{name:"Magic Potion",emoji:"🧪",value:600},{name:"Precious Peach",emoji:"🍑",value:550},{name:"Toy Bear",emoji:"🧸",value:450},{name:"Golden Star",emoji:"🌟",value:400},{name:"Love Candle",emoji:"🕯️",value:350},{name:"Heart Locket",emoji:"💜",value:300},{name:"Jelly Bunny",emoji:"🐰",value:250},{name:"Mini Oscar",emoji:"🏆",value:220},{name:"Skull Flower",emoji:"🥀",value:180},{name:"Neon Ring",emoji:"💍",value:150},{name:"Crystal Ball",emoji:"🔮",value:120},{name:"Lucky Clover",emoji:"🍀",value:100},{name:"Candy Box",emoji:"🍬",value:80},{name:"Blue Gem",emoji:"💎",value:70},{name:"Tiny Duck",emoji:"🦆",value:60},{name:"Pink Star",emoji:"⭐",value:50},{name:"Ghost",emoji:"👻",value:40},{name:"Little Cat",emoji:"🐱",value:30}
+];
+let balance=1000,quantity=1,inventory=[],selected=[],chance=10,pending=[],busy=false,finished=false,audioContext=null,upgradeBusy=false;
+try{const s=JSON.parse(localStorage.getItem("peupp_game_save"));if(s){balance=s.balance??1000;inventory=s.inventory??[]}}catch(e){}
+function audio(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!audioContext)audioContext=new A();if(audioContext.state==="suspended")audioContext.resume();return audioContext}
+function tone(freq,duration,volume=.018,delay=0){const c=audio();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(freq,c.currentTime+delay);g.gain.setValueAtTime(.001,c.currentTime+delay);g.gain.exponentialRampToValueAtTime(volume,c.currentTime+delay+.025);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+duration);o.connect(g);g.connect(c.destination);o.start(c.currentTime+delay);o.stop(c.currentTime+delay+duration+.04)}
+function sound(n){if(n==="click")tone(720,.045,.012);if(n==="case"){tone(440,.12,.018);tone(580,.16,.015,.12)}if(n==="roll")for(let i=0;i<16;i++)tone(650+(i%3)*45,.035,.008,i*.13);if(n==="wheel")for(let i=0;i<16;i++)tone(380+i*13,.07,.009,i*.16);if(n==="win"){tone(523,.22,.022);tone(659,.25,.020,.12);tone(784,.32,.018,.25)}if(n==="lose"){tone(390,.18,.014);tone(330,.22,.012,.16)}}
+document.addEventListener("click",e=>{if(e.target.closest("button"))sound("click")},{capture:true});
+function save(){localStorage.setItem("peupp_game_save",JSON.stringify({balance,inventory}));updateBalance()}
+function updateBalance(){document.getElementById("balance").textContent=balance.toFixed(1);document.getElementById("tapBalance").textContent=balance.toFixed(1);updateRatBet()}
+function show(id){if(upgradeBusy)return;if(id==="rats"&&ratActive)return;document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="inventory")renderInventory();if(id==="upgrader")renderUpgrade();if(id==="rats")updateRatBet();scrollTo(0,0)}
+function qty(n){quantity=Math.max(1,Math.min(5,quantity+n));document.getElementById("qty").textContent=quantity;renderCases()}
+function casePrice(i){if(i<5)return 150+i*150;const l=i-4;return Math.round(750+l*250+l*l*100)}
+function pool(i){const t=Math.min(5,Math.floor(i/5));const mins=[20,100,250,450,700,1000],maxs=[250,500,850,1300,2200,5000];let p=gifts.filter(g=>g.value>=mins[t]&&g.value<=maxs[t]);return p.
+
+length?p:(gifts.filter(g=>g.value>=mins[t]).length?gifts.filter(g=>g.value>=mins[t]):gifts)}
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function renderCases(){const el=document.getElementById("casesGrid");el.innerHTML="";for(let i=0;i<26;i++){let p=casePrice(i),d=document.createElement("div");d.className="case";d.innerHTML=`<div class="emoji">🎁</div><strong>Кейс #${i+1}</strong><small>${p.toLocaleString("ru-RU")} ⭐</small><button>Открыть ×${quantity}</button>`;d.querySelector("button").onclick=()=>openCase(i);el.append(d)}}
+function openCase(i){if(busy||upgradeBusy)return;let cost=casePrice(i)*quantity;if(balance<cost){alert("Недостаточно звёзд!");return}balance-=cost;save();pending=Array.from({length:quantity},()=>({gift:rand(pool(i)),caseName:"Кейс #"+(i+1)}));sound("case");setTimeout(()=>sound("roll"),250);startRoll()}
+function startRoll(){
+ busy=true;finished=false;
+ document.getElementById("modal").style.display="block";
+ document.getElementById("modalTitle").textContent="Открытие кейсов";
+ document.getElementById("modalSub").textContent="Следи за голубой линией — она показывает выигрыш!";
+ document.getElementById("rollFooter").style.display="none";
+ const rows=document.getElementById("rollRows");
+ rows.innerHTML="";
+ rows.style.setProperty("--roll-count",pending.length);
+ pending.forEach((r,i)=>{
+  const row=document.createElement("div");
+  row.className="rollrow";
+  row.innerHTML=`<b>${r.caseName}</b><div class="trackview"><div class="track" id="track${i}"></div><div class="roll-marker"></div></div>`;
+  rows.append(row);
+  const tr=document.getElementById("track"+i);
+  for(let j=0;j<28;j++){
+   const g=j===20?r.gift:rand(pool(parseInt(r.caseName.split("#")[1])-1));
+   const c=document.createElement("div");
+   c.className="rollcard";
+   c.innerHTML=`<span class="emoji">${g.emoji}</span><b>${g.name}</b><small>${g.value} ⭐</small>`;
+   tr.append(c);
+  }
+ });
+ requestAnimationFrame(()=>{
+  pending.forEach((r,i)=>{
+   const track=document.getElementById("track"+i);
+   const viewport=track.parentElement;
+   const cardHeight=track.children[0].getBoundingClientRect().height;
+   const target=20*cardHeight+cardHeight/2-viewport.clientHeight/2;
+   track.style.transform=`translateY(-${target}px)`;
+  });
+ });
+ setTimeout(showResults,4400);
+}
+function showResults(){
+ if(finished)return;
+ finished=true;sound("win");
+ document.getElementById("modalTitle").textContent="Открытие завершено!";
+ document.getElementById("modalSub").textContent="Вот что тебе выпало:";
+ let el=document.getElementById("results");el.innerHTML="";
+ pending.forEach(r=>{
+  let d=document.createElement("div");d.className="item";
+  d.innerHTML=`<div class="emoji">${r.gift.emoji}</div><b>${r.gift.name}</b><br><small>${r.gift.value} ⭐</small>`;
+  el.append(d);
+ });
+ document.getElementById("rollFooter").style.display="block";
+}
+function finish(mode){if(!finished)return;if(mode==="claim")pending.forEach(r=>inventory.push(r.gift));else pending.forEach(r=>balance+=r.gift.value);pending=[];save();document.getElementById("modal").style.display="none";busy=false}
+function renderInventory(){let el=document.getElementById("inventoryGrid");el.innerHTML="";if(!inventory.length){el.innerHTML='<div class="empty">Пока нет подарков. Открой кейс!</div>';return}inventory.forEach((g,i)=>{let d=document.createElement("div");d.className="item";d.innerHTML=`<div class="emoji">${g.emoji}</div><strong>${g.name}</strong><small>${g.value} ⭐</small><button style="width:100%;margin-top:9px">Продать</button>`;d.querySelector("button").onclick=()=>{balance+=g.value;inventory.splice(i,1);save();renderInventory()};el.append(d)})}
+function renderUpgrade(){let el=document.getElementById("upgradeGrid");el.innerHTML="";selected=[];if(!inventory.length){el.i
