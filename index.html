@@ -44,9 +44,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .chances{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
 .chances button.active{background:#07546c;border:1px solid var(--accent)}
 .item.selected{border:2px solid var(--accent);background:#103344}
-.
-
-coin{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radial-gradient(circle,#ffe77b,#b97813);border:8px solid #ffdc64;display:grid;place-items:center;font-size:65px;box-shadow:0 0 28px #ffca3c55;touch-action:manipulation;transition:transform .1s}
+.coin{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radial-gradient(circle,#ffe77b,#b97813);border:8px solid #ffdc64;display:grid;place-items:center;font-size:65px;box-shadow:0 0 28px #ffca3c55;touch-action:manipulation;transition:transform .1s}
 .modal{display:none;position:fixed;inset:0;z-index:10;background:#090d13f5;overflow:auto;padding:15px 8px}
 .modalbox{width:100%;max-width:900px;margin:auto}
 .roll-layout{display:grid;grid-template-columns:repeat(var(--roll-count,1),minmax(0,1fr));gap:7px;width:100%;align-items:stretch}
@@ -86,7 +84,6 @@ coin{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radi
 </style>
 </head>
 <body>
-
 <header><div class="logo">PE<span>upp</span></div><div class="balance">⭐ <b id="balance">1000</b></div></header>
 <main>
 <section id="home" class="screen active">
@@ -122,9 +119,7 @@ coin{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radi
  <div class="rat-roulette"><h3>⭐ ТВОЯ СТАВКА</h3><div class="rat-price"><span id="ratBetDisplay">100 ⭐</span></div><input class="rat-slider" id="ratBetSlider" type="range" min="1" max="1000" value="100" step="1" oninput="updateRatBet()"><div class="rat-range"><span>1 ⭐</span><span id="ratMax">1000 ⭐</span></div></div>
  <h3>Выбери количество крыс</h3><div class="rat-options"><button class="active" onclick="chooseRats(1,this)">1</button><button onclick="chooseRats(3,this)">3</button><button onclick="chooseRats(5,this)">5</button><button onclick="chooseRats(15,this)">15</button><button onclick="chooseRats(24,this)">24</button></div>
  <div class="panel"><div class="rat-info"><div class="rat-stat"><small>Крыс в окнах</small><b id="ratCount">1</b></div><div class="rat-stat"><small>Множитель</small><b id="ratMultiplier">×1</b></div><div class="rat-stat"><small>Открыто безопасных окон</small><b id="ratOpened">0</b></div><div class="rat-stat"><small>Текущий выигрыш</small><b id="ratPrize">0 ⭐</b></div></div><button class="primary" id="ratStart" onclick="startRatRound()">НАЧАТЬ ИГРУ</button><div class="rat-message" id="ratMessage">Передвинь кружок и выставь ставку!</div></div>
- <h3>🐀 Найди безопасные окна</h3><p>Всего 25 окон. Открывай их по одному.
-
-</p><div class="rat-windows" id="ratWindows"></div><button class="primary" id="ratCashout" onclick="cashoutRats()" disabled>ЗАБРАТЬ ВЫИГРЫШ</button>
+ <h3>🐀 Найди безопасные окна</h3><p>Всего 25 окон. Открывай их по одному.</p><div class="rat-windows" id="ratWindows"></div><button class="primary" id="ratCashout" onclick="cashoutRats()" disabled>ЗАБРАТЬ ВЫИГРЫШ</button>
 </section>
 </main>
 <div class="modal" id="modal"><div class="modalbox">
@@ -147,9 +142,7 @@ function updateBalance(){document.getElementById("balance").textContent=balance.
 function show(id){if(upgradeBusy)return;if(id==="rats"&&ratActive)return;document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="inventory")renderInventory();if(id==="upgrader")renderUpgrade();if(id==="rats")updateRatBet();scrollTo(0,0)}
 function qty(n){quantity=Math.max(1,Math.min(5,quantity+n));document.getElementById("qty").textContent=quantity;renderCases()}
 function casePrice(i){if(i<5)return 150+i*150;const l=i-4;return Math.round(750+l*250+l*l*100)}
-function pool(i){const t=Math.min(5,Math.floor(i/5));const mins=[20,100,250,450,700,1000],maxs=[250,500,850,1300,2200,5000];let p=gifts.filter(g=>g.value>=mins[t]&&g.value<=maxs[t]);return p.
-
-length?p:(gifts.filter(g=>g.value>=mins[t]).length?gifts.filter(g=>g.value>=mins[t]):gifts)}
+function pool(i){const t=Math.min(5,Math.floor(i/5));const mins=[20,100,250,450,700,1000],maxs=[250,500,850,1300,2200,5000];let p=gifts.filter(g=>g.value>=mins[t]&&g.value<=maxs[t]);return p.length?p:(gifts.filter(g=>g.value>=mins[t]).length?gifts.filter(g=>g.value>=mins[t]):gifts)}
 function rand(a){return a[Math.floor(Math.random()*a.length)]}
 function renderCases(){const el=document.getElementById("casesGrid");el.innerHTML="";for(let i=0;i<26;i++){let p=casePrice(i),d=document.createElement("div");d.className="case";d.innerHTML=`<div class="emoji">🎁</div><strong>Кейс #${i+1}</strong><small>${p.toLocaleString("ru-RU")} ⭐</small><button>Открыть ×${quantity}</button>`;d.querySelector("button").onclick=()=>openCase(i);el.append(d)}}
 function openCase(i){if(busy||upgradeBusy)return;let cost=casePrice(i)*quantity;if(balance<cost){alert("Недостаточно звёзд!");return}balance-=cost;save();pending=Array.from({length:quantity},()=>({gift:rand(pool(i)),caseName:"Кейс #"+(i+1)}));sound("case");setTimeout(()=>sound("roll"),250);startRoll()}
@@ -202,4 +195,21 @@ function showResults(){
 }
 function finish(mode){if(!finished)return;if(mode==="claim")pending.forEach(r=>inventory.push(r.gift));else pending.forEach(r=>balance+=r.gift.value);pending=[];save();document.getElementById("modal").style.display="none";busy=false}
 function renderInventory(){let el=document.getElementById("inventoryGrid");el.innerHTML="";if(!inventory.length){el.innerHTML='<div class="empty">Пока нет подарков. Открой кейс!</div>';return}inventory.forEach((g,i)=>{let d=document.createElement("div");d.className="item";d.innerHTML=`<div class="emoji">${g.emoji}</div><strong>${g.name}</strong><small>${g.value} ⭐</small><button style="width:100%;margin-top:9px">Продать</button>`;d.querySelector("button").onclick=()=>{balance+=g.value;inventory.splice(i,1);save();renderInventory()};el.append(d)})}
-function renderUpgrade(){let el=document.getElementById("upgradeGrid");el.innerHTML="";selected=[];if(!inventory.length){el.i
+function renderUpgrade(){let el=document.getElementById("upgradeGrid");el.innerHTML="";selected=[];if(!inventory.length){el.innerHTML='<divclass="empty">Сначала получи подарки из кейсов.</div>';return}inventory.forEach((g,i)=>{let d=document.createElement("div");d.className="item";d.innerHTML=`<div class="emoji">${g.emoji}</div><strong>${g.name}</strong><small>${g.value} ⭐</small>`;d.onclick=()=>{if(upgradeBusy)return;if(selected.includes(i)){selected=selected.filter(x=>x!==i);d.classList.remove("selected")}else if(selected.length<3){selected.push(i);d.classList.add("selected")}else alert("Можно выбрать максимум 3 подарка")};el.append(d)})}
+function setChance(n,b){if(upgradeBusy)return;chance=n;document.querySelectorAll(".chances button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("water").style.height=n+"%"}
+function spin(){if(busy||upgradeBusy)return;if(!selected.length){alert("Выбери хотя бы один подарок!");return}upgradeBusy=true;let btn=document.getElementById("spin");btn.disabled=true;btn.textContent="КРУТИТСЯ...";let wheel=document.getElementById("wheel");wheel.classList.remove("win","lose");sound("wheel");let chosen=[...selected],totalValue=chosen.reduce((sum,i)=>sum+inventory[i].value,0);const multipliers={10:7,35:5,55:3,85:2};let targetValue=totalValue*multipliers[chance];let rewardPool=gifts.filter(g=>g.value>=targetValue*.8&&g.value<=targetValue*1.2);if(!rewardPool.length)rewardPool=gifts.filter(g=>g.value>=targetValue);if(!rewardPool.length)rewardPool=[gifts.reduce((a,b)=>Math.abs(b.value-targetValue)<Math.abs(a.value-targetValue)?b:a)];let reward=rand(rewardPool),angle=Math.random()*360,turns=7+Math.floor(Math.random()*8),ring=document.getElementById("arrowring");ring.style.transition="none";ring.style.transform="rotate(0deg)";void ring.offsetWidth;ring.style.transition="transform 5s cubic-bezier(.12,.72,.08,1)";ring.style.transform=`rotate(${turns*360+angle}deg)`;setTimeout(()=>{let vertical=-Math.cos(angle*Math.PI/180),won=vertical>=1-2*chance/100;[...chosen].sort((a,b)=>b-a).forEach(i=>inventory.splice(i,1));if(won)inventory.push(reward);selected=[];save();renderUpgrade();wheel.classList.add(won?"win":"lose");sound(won?"win":"lose");btn.textContent="КРУТИТЬ";setTimeout(()=>{wheel.classList.remove("win","lose");btn.disabled=false;upgradeBusy=false;renderUpgrade()},2200)},5200)}
+function tap(){balance+=2.5;save();let c=document.querySelector(".coin");c.style.transform="scale(.92)";setTimeout(()=>c.style.transform="",100)}
+let ratBet=100,ratCount=1,ratActive=false,ratPositions=[],ratSafe=0;
+function updateRatBet(){const slider=document.getElementById("ratBetSlider");if(!slider)return;const max=Math.max(1,Math.floor(balance));slider.max=max;if(Number(slider.value)>max)slider.value=max;if(Number(slider.value)<1)slider.value=1;ratBet=Number(slider.value);document.getElementById("ratBetDisplay").textContent=ratBet.toLocaleString("ru-RU")+" ⭐";document.getElementById("ratMax").textContent=max.toLocaleString("ru-RU")+" ⭐"}
+function getRatPrize(){return ratBet*ratCount*ratSafe}
+function chooseRats(n,b){if(ratActive)return;ratCount=n;document.querySelectorAll(".rat-options button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("ratCount").textContent=n;document.getElementById("ratMultiplier").textContent="×"+n}
+function drawRatWindows(){const el=document.getElementById("ratWindows");el.innerHTML="";for(let i=0;i<25;i++){const b=document.createElement("button");b.className="rat-window";b.textContent="❔";b.disabled=!ratActive;b.onclick=()=>openRatWindow(i,b);el.append(b)}}
+function startRatRound(){if(ratActive)return;const slider=document.getElementById("ratBetSlider"),enteredBet=Number(slider.value);if(!Number.isFinite(enteredBet)||enteredBet<=0||!Number.isInteger(enteredBet)){document.getElementById("ratMessage").textContent="Выбери ставку больше нуля!";return}if(enteredBet>balance){document.getElementById("ratMessage").textContent="Недостаточно звёзд для такой ставки!";return}ratBet=enteredBet;balance-=ratBet;save();ratPositions=[];while(ratPositions.length<ratCount){const p=Math.floor(Math.random()*25);if(!ratPositions.includes(p))ratPositions.push(p)}ratSafe=0;ratActive=true;document.getElementById("ratOpened").textContent="0";document.getElementById("ratPrize").textContent="0 ⭐";document.getElementById("ratMessage").textContent="Раунд начался! Выбирай окна.";document.getElementById("ratStart").disabled=true;document.getElementById("ratCashout").disabled=true;slider.disabled=true;document.querySelectorAll(".rat-options button").forEach(x=>x.disabled=true);drawRatWindows()}
+function openRatWindow(i,b){if(!ratActive||b.disabled)return;b.disabled=true;if(ratPositions.includes(i)){b.textContent="🐀";b.classList.add("open-rat");ratActive=false;sound("lose");revealRatBoard();document.getElementById("ratMessage").textContent="Ты нашёл крысу! Ставка "+ratBet+" ⭐ проиграна.";document.getElementById("ratCashout").disabled=true;endRatRound();return}b.textContent="⭐";b.classList.add("open-safe");ratSafe++;sound("win");const prize=getRatPrize();document.getElementById("ratOpened").textContent=ratSafe;document.getElementById("ratPrize").textContent=prize.toLocaleString("ru-RU")+" ⭐";document.getElementById("ratCashout").disabled=false;document.getElementById("ratMessage").textContent="Безопасно! Можешь открыть ещё окно или забрать выигрыш.";if(ratSafe===25-ratCount)cashoutRats()}
+function revealRatBoard(){document.querySelectorAll(".rat-window").forEach((b,i)=>{if(ratPositions.includes(i)){b.textContent="🐀";b.classList.add("open-rat")}else if(!b.disabled){b.textContent="⭐";b.classList.add("open-safe")}b.disabled=true})}
+function cashoutRats(){if(!ratActive||ratSafe===0)return;const prize=getRatPrize();balance+=prize;save();ratActive=false;revealRatBoard();sound("win");document.getElementById("ratMessage").textContent="Выигрыш забран: "+ratBet+" × "+ratCount+" × "+ratSafe+" = +"+prize.toLocaleString("ru-RU")+" ⭐";document.getElementById("ratCashout").disabled=true;endRatRound()}
+function endRatRound(){ratActive=false;document.getElementById("ratStart").disabled=false;document.getElementById("ratCashout").disabled=true;document.getElementById("ratBetSlider").disabled=false;document.querySelectorAll(".rat-options button").forEach(x=>x.disabled=false);updateRatBet()}
+drawRatWindows();renderCases();updateBalance();
+</script>
+</body>
+</html>
